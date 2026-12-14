@@ -4,6 +4,7 @@ import it.itsincom.persistence.entity.Lavorazione;
 import it.itsincom.service.LavorazioneService;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
@@ -23,5 +24,11 @@ public class LavorazioneResource {
     @Path("/presenti")
     public List<Lavorazione> getPresenti() {
         return lavorazioneService.getVeicoliPresenti();
+    }
+
+    @GET
+    @Path("/storico/{targa}")
+    public List<Lavorazione> getStorico(@PathParam("targa") String targa) {
+        return lavorazioneService.getStoricoVeicolo(targa);
     }
 }

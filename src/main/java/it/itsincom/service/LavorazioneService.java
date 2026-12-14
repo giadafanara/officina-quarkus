@@ -24,4 +24,8 @@ public class LavorazioneService {
     public List<Lavorazione> getVeicoliPresenti() {
         return lavorazioneRepository.findPresentiAlMomento();
     }
+
+    public List<Lavorazione> getStoricoVeicolo(String targa) {
+        return lavorazioneRepository.findStoricoByTarga(targa);
+    }
 }
