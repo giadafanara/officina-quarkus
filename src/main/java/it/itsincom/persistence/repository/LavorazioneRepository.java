@@ -30,4 +30,10 @@ public class LavorazioneRepository implements PanacheRepositoryBase<Lavorazione,
         PanacheQuery<Lavorazione> lavorazioni = find(query,  Map.of("giorno", giorno));
         return lavorazioni.list();
     }
+
+    public Lavorazione findApertaByTarga(String targa) {
+        String query = "select l from Lavorazione l where upper(l.veicolo.targa) = :targa and l.stato != 'RITIRATO'";
+        PanacheQuery<Lavorazione> lavorazione = find(query, Map.of("targa", targa.toUpperCase()));
+        return  lavorazione.firstResult();
+    }
 }

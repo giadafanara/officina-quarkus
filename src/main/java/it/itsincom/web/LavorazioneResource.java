@@ -2,15 +2,14 @@ package it.itsincom.web;
 
 import it.itsincom.persistence.entity.Lavorazione;
 import it.itsincom.service.LavorazioneService;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Path("/api/lavorazioni")
 @Produces(MediaType.APPLICATION_JSON)
@@ -39,5 +38,27 @@ public class LavorazioneResource {
     public List<Lavorazione> getPresentiIlGiorno(@PathParam("data") String data) {
         LocalDate giorno = LocalDate.parse(data);
         return lavorazioneService.getVeicoloPresentiIlGiorno(giorno);
+    }
+
+    @POST
+    @Path("/ingresso")
+    public Response riceviVeicolo(@QueryParam("targa") String targa,
+                                  @QueryParam("marca") String marca,
+                                  @QueryParam("modello") String modello,
+                                  @QueryParam("nome") String nome,
+                                  @QueryParam("cognome") String cognome,
+                                  @QueryParam("telefono") String telefono,
+                                  @QueryParam("email") String email,
+                                  @QueryParam("note") String note) {
+        Optional<Lavorazione> creata = lavorazioneService.riceviNuovoVeicolo(
+                targa, marca, modello, nome, cognome, telefono, email, note
+        );
+
+        if (creata.isEmpty()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity("Il veicolo è già presente in officina.")
+                    .build();
+        }
+
+        return Response.status(Response.Status.CREATED).entity(creata.get()).build();
     }
 }
