@@ -8,6 +8,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Path("/api/lavorazioni")
@@ -30,5 +32,12 @@ public class LavorazioneResource {
     @Path("/storico/{targa}")
     public List<Lavorazione> getStorico(@PathParam("targa") String targa) {
         return lavorazioneService.getStoricoVeicolo(targa);
+    }
+
+    @GET
+    @Path("/giorno/{data}")
+    public List<Lavorazione> getPresentiIlGiorno(@PathParam("data") String data) {
+        LocalDate giorno = LocalDate.parse(data);
+        return lavorazioneService.getVeicoloPresentiIlGiorno(giorno);
     }
 }

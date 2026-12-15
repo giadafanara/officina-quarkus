@@ -6,6 +6,7 @@ import it.itsincom.persistence.repository.ProprietarioRepository;
 import it.itsincom.persistence.repository.VeicoloRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @ApplicationScoped
@@ -27,5 +28,9 @@ public class LavorazioneService {
 
     public List<Lavorazione> getStoricoVeicolo(String targa) {
         return lavorazioneRepository.findStoricoByTarga(targa);
+    }
+
+    public List<Lavorazione> getVeicoloPresentiIlGiorno(LocalDate giorno) {
+        return lavorazioneRepository.findPresentiIlGiorno(giorno);
     }
 }

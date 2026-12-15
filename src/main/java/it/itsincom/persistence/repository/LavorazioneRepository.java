@@ -6,6 +6,7 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import it.itsincom.persistence.entity.Lavorazione;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +22,12 @@ public class LavorazioneRepository implements PanacheRepositoryBase<Lavorazione,
     public List<Lavorazione> findStoricoByTarga(String targa) {
         String query = "select l from Lavorazione l where upper(l.veicolo.targa) = :targa order by l.dataIngresso desc";
         PanacheQuery<Lavorazione> lavorazioni = find(query, Map.of("targa", targa.toUpperCase()));
+        return lavorazioni.list();
+    }
+
+    public List<Lavorazione> findPresentiIlGiorno(LocalDate giorno) {
+        String query = "select l from Lavorazione l where l.dataIngresso <= :giorno and (l.dataRitiro is null or l.dataRitiro >= :giorno)";
+        PanacheQuery<Lavorazione> lavorazioni = find(query,  Map.of("giorno", giorno));
         return lavorazioni.list();
     }
 }
