@@ -61,4 +61,17 @@ public class LavorazioneResource {
 
         return Response.status(Response.Status.CREATED).entity(creata.get()).build();
     }
+
+    @PUT
+    @Path("/{targa}/stato")
+    public Response modificaStato(@PathParam("targa") String targa, @QueryParam("nuovoStato") String nuovoStato) {
+        Optional<Lavorazione> aggiornata = lavorazioneService.aggiornaStatoVeicolo(targa, nuovoStato);
+
+        if (aggiornata.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).entity("Veicolo non trovato in officina oppure passaggio di stato non valido.")
+                    .build();
+        }
+
+        return Response.ok(aggiornata.get()).build();
+    }
 }

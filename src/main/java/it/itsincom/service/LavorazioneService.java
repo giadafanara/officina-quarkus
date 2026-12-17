@@ -74,4 +74,33 @@ public class LavorazioneService {
         return Optional.of(lavorazione);
     }
 
+    @Transactional
+    public Optional<Lavorazione> aggiornaStatoVeicolo(String targa, String nuovoStato){
+        Lavorazione lavorazione = lavorazioneRepository.findApertaByTarga(targa);
+
+        if (lavorazione == null) {
+            return Optional.empty();
+        }
+
+        String statoPulito = nuovoStato.toUpperCase().trim();
+        String statoAttuale = lavorazione.getStato();
+
+        if (statoAttuale.equals("ARRIVATO") && statoPulito.equals("ACCETTATO")) {
+            lavorazione.setStato("ACCETTATO");
+        } else if (statoAttuale.equals("ACCETTATO") && statoPulito.equals("IN LAVORAZIONE")) {
+            lavorazione.setStato("IN LAVORAZIONE");
+            lavorazione.setDataInizio(LocalDate.now());
+        } else if (statoAttuale.equals("IN LAVORAZIONE") && statoPulito.equals("PRONTO")) {
+            lavorazione.setStato("PRONTO");
+            lavorazione.setDataFine(LocalDate.now());
+        } else if (statoAttuale.equals("PRONTO") && statoPulito.equals("RITIRATO")) {
+            lavorazione.setStato("RITIRATO");
+            lavorazione.setDataRitiro(LocalDate.now());
+        } else {
+            return Optional.empty();
+        }
+
+        return Optional.of(lavorazione);
+    }
+
 }
