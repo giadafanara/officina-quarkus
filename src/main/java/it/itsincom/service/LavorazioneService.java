@@ -8,10 +8,19 @@ import it.itsincom.persistence.repository.ProprietarioRepository;
 import it.itsincom.persistence.repository.VeicoloRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import static org.apache.poi.ss.usermodel.TableStyleType.headerRow;
 
 @ApplicationScoped
 public class LavorazioneService {
@@ -101,6 +110,101 @@ public class LavorazioneService {
         }
 
         return Optional.of(lavorazione);
+    }
+
+    public void exportPresentiToExcel(List<Lavorazione> presenti, String path) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Veicoli Presenti");
+
+            Row headerRow = sheet.createRow(0);
+            String[] header = {
+                    "TARGA",
+                    "MARCA",
+                    "MODELLO",
+                    "PROPRIETARIO",
+                    "TELEFONO",
+                    "EMAIL",
+                    "STATO",
+                    "DATA INGRESSO",
+                    "DATA INIZIO LAVORAZIONE",
+                    "DATA FINE LAVORAZIONE",
+                    "NOTE"
+            };
+
+            for (int i = 0; i < header.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(header[i]);
+            }
+
+            int rowNum = 1;
+            for (Lavorazione l : presenti) {
+                Row row = sheet.createRow(rowNum);
+                rowNum++;
+
+                String marca = "";
+                if (l.getVeicolo().getMarca() != null) {
+                    marca = l.getVeicolo().getMarca();
+                }
+
+                String modello = "";
+                if (l.getVeicolo().getModello() != null) {
+                    modello = l.getVeicolo().getModello();
+                }
+
+                String nome = "";
+                if (l.getVeicolo().getProprietario().getNome() != null) {
+                    nome = l.getVeicolo().getProprietario().getNome();
+                }
+
+                String cognome = "";
+                if (l.getVeicolo().getProprietario().getCognome() != null) {
+                    cognome = l.getVeicolo().getProprietario().getCognome();
+                }
+
+                String proprietario = nome  + " " + cognome;
+
+                String telefono = "";
+                if (l.getVeicolo().getProprietario().getTelefono() != null) {
+                    telefono = l.getVeicolo().getProprietario().getTelefono();
+                }
+
+                String email = "";
+                if (l.getVeicolo().getProprietario().getEmail() != null) {
+                    email = l.getVeicolo().getProprietario().getEmail();
+                }
+
+                String dataInizio = "";
+                if (l.getDataInizio() != null) {
+                    dataInizio = l.getDataInizio().toString();
+                }
+
+                String dataFine = "";
+                if (l.getDataFine() != null) {
+                    dataFine = l.getDataFine().toString();
+                }
+
+                String note = "";
+                if (l.getNote() != null) {
+                    note = l.getNote();
+                }
+
+                row.createCell(0).setCellValue(l.getVeicolo().getTarga());
+                row.createCell(1).setCellValue(marca);
+                row.createCell(2).setCellValue(modello);
+                row.createCell(3).setCellValue(proprietario);
+                row.createCell(4).setCellValue(telefono);
+                row.createCell(5).setCellValue(email);
+                row.createCell(6).setCellValue(l.getStato());
+                row.createCell(7).setCellValue(l.getDataIngresso().toString());
+                row.createCell(8).setCellValue(dataInizio);
+                row.createCell(9).setCellValue(dataFine);
+                row.createCell(10).setCellValue(note);
+            }
+
+            try (FileOutputStream fileOut = new FileOutputStream(path)) {
+                workbook.write(fileOut);
+            }
+        }
     }
 
 }
