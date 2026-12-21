@@ -23,10 +23,10 @@ public class Lavorazione {
     @Column(name = "data_ingresso", nullable = false)
     private LocalDate dataIngresso;
 
-    @Column(name = "data_inizio")
+    @Column(name = "data_inizio_lavorazione")
     private LocalDate dataInizio;
 
-    @Column(name = "data_fine")
+    @Column(name = "data_fine_lavorazione")
     private LocalDate dataFine;
 
     @Column(name = "data_ritiro")
