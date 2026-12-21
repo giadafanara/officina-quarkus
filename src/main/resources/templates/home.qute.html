@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officina - Veicoli Presenti</title>
+    <link rel="stylesheet" href="/css/officina.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="/" class="brand">Officina <span>Meccanica</span></a>
+    <nav class="menu">
+        <a href="/" class="attiva">Presenti</a>
+        <a href="/ingresso">Nuovo Ingresso</a>
+        <a href="/storico">Storico Targa</a>
+        <a href="/giorno">Per Giorno</a>
+        <a href="/api/lavorazioni/presenti/excel" class="link-excel">Esporta Excel</a>
+    </nav>
+</header>
+
+<main class="contenitore">
+
+    <div class="testata">
+        <div>
+            <h1>Veicoli presenti in officina</h1>
+            <p>Situazione attuale delle lavorazioni ancora aperte.</p>
+        </div>
+        <div class="azioni">
+            <a href="/api/lavorazioni/presenti/excel" class="btn btn-verde">Scarica Excel</a>
+            <a href="/ingresso" class="btn btn-arancio">+ Nuovo Ingresso</a>
+        </div>
+    </div>
+
+    {#if esito == 'stato_ok'}
+        <div class="avviso avviso-ok">Stato del veicolo aggiornato correttamente.</div>
+    {#else if esito == 'stato_err'}
+        <div class="avviso avviso-errore">Impossibile aggiornare lo stato: veicolo non presente o passaggio non valido.</div>
+    {/if}
+
+    <div class="riepilogo">
+        <div class="contatore">
+            <span>Totale presenti</span>
+            <strong>{totalePresenti}</strong>
+        </div>
+        <div class="contatore bordo-grigio">
+            <span>Arrivati</span>
+            <strong>{arrivati}</strong>
+        </div>
+        <div class="contatore bordo-giallo">
+            <span>Accettati</span>
+            <strong>{accettati}</strong>
+        </div>
+        <div class="contatore bordo-blu">
+            <span>In lavorazione</span>
+            <strong>{inLavorazione}</strong>
+        </div>
+        <div class="contatore bordo-verde">
+            <span>Pronti</span>
+            <strong>{pronti}</strong>
+        </div>
+    </div>
+
+    <section class="box">
+        <h2>Lavorazioni attive</h2>
+        <p class="sottotitolo">Usa il pulsante nella colonna Azione per passare allo stato successivo.</p>
+
+        <div class="tabella-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Targa</th>
+                    <th>Veicolo</th>
+                    <th>Proprietario</th>
+                    <th>Contatti</th>
+                    <th>Stato</th>
+                    <th>Ingresso</th>
+                    <th>Inizio / Fine</th>
+                    <th>Note</th>
+                    <th>Azione</th>
+                </tr>
+                </thead>
+                <tbody>
+                {#for l in presenti}
+                    <tr>
+                        <td>
+                            <a href="/storico?targa={l.veicolo.targa}" class="link-targa">
+                                <span class="targa">{l.veicolo.targa}</span>
+                            </a>
+                        </td>
+                        <td>
+                            <strong>{l.veicolo.marca ?: '-'}</strong><br>
+                            <span class="testo-grigio">{l.veicolo.modello ?: '-'}</span>
+                        </td>
+                        <td>{l.veicolo.proprietario.nome} {l.veicolo.proprietario.cognome}</td>
+                        <td>
+                            {l.veicolo.proprietario.telefono ?: '-'}<br>
+                            <span class="testo-grigio">{l.veicolo.proprietario.email ?: '-'}</span>
+                        </td>
+                        <td>
+                            {#if l.stato == 'ARRIVATO'}
+                                <span class="stato stato-arrivato">ARRIVATO</span>
+                            {#else if l.stato == 'ACCETTATO'}
+                                <span class="stato stato-accettato">ACCETTATO</span>
+                            {#else if l.stato == 'IN LAVORAZIONE'}
+                                <span class="stato stato-lavorazione">IN LAVORAZIONE</span>
+                            {#else if l.stato == 'PRONTO'}
+                                <span class="stato stato-pronto">PRONTO</span>
+                            {/if}
+                        </td>
+                        <td>{l.dataIngresso}</td>
+                        <td>
+                            Inizio: {l.dataInizio ?: '-'}<br>
+                            <span class="testo-grigio">Fine: {l.dataFine ?: '-'}</span>
+                        </td>
+                        <td>{l.note ?: '-'}</td>
+                        <td>
+                            {#if l.stato == 'ARRIVATO'}
+                                <form action="/stato" method="POST">
+                                    <input type="hidden" name="targa" value="{l.veicolo.targa}">
+                                    <input type="hidden" name="nuovoStato" value="ACCETTATO">
+                                    <button type="submit" class="btn btn-scuro btn-piccolo">Accetta</button>
+                                </form>
+                            {#else if l.stato == 'ACCETTATO'}
+                                <form action="/stato" method="POST">
+                                    <input type="hidden" name="targa" value="{l.veicolo.targa}">
+                                    <input type="hidden" name="nuovoStato" value="IN LAVORAZIONE">
+                                    <button type="submit" class="btn btn-scuro btn-piccolo">Avvia lavori</button>
+                                </form>
+                            {#else if l.stato == 'IN LAVORAZIONE'}
+                                <form action="/stato" method="POST">
+                                    <input type="hidden" name="targa" value="{l.veicolo.targa}">
+                                    <input type="hidden" name="nuovoStato" value="PRONTO">
+                                    <button type="submit" class="btn btn-scuro btn-piccolo">Segna pronto</button>
+                                </form>
+                            {#else if l.stato == 'PRONTO'}
+                                <form action="/stato" method="POST">
+                                    <input type="hidden" name="targa" value="{l.veicolo.targa}">
+                                    <input type="hidden" name="nuovoStato" value="RITIRATO">
+                                    <button type="submit" class="btn btn-verde btn-piccolo">Consegna</button>
+                                </form>
+                            {/if}
+                        </td>
+                    </tr>
+                {#else}
+                    <tr>
+                        <td colspan="9" class="tabella-vuota">Nessun veicolo attualmente presente in officina.</td>
+                    </tr>
+                {/for}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>
