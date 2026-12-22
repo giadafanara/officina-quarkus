@@ -37,10 +37,10 @@ public class HomePage {
         for (Lavorazione l : presenti) {
             if ("ARRIVATO".equals(l.getStato())) {
                 arrivati++;
-            } else if ("ACCETATO".equals(l.getStato())) {
+            } else if ("ACCETTATO".equals(l.getStato())) {
                 accettati++;
             } else if ("IN LAVORAZIONE".equals(l.getStato())) {
-                accettati++;
+                inLavorazione++;
             } else if ("PRONTO".equals(l.getStato())) {
                 pronti++;
             }
