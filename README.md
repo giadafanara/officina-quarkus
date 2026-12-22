@@ -1,98 +1,59 @@
-# officina-quarkus
+# Officina Meccanica (officina-quarkus)
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Questo progetto è una semplice web app per gestire un'officina meccanica, realizzata con Java, Quarkus, Qute e PostgreSQL.
+Permette di registrare i veicoli che arrivano in officina, aggiornare lo stato della lavorazione, controllare lo storico tramite targa, vedere quali veicoli erano presenti in una certa data e scaricare un file Excel con i veicoli ancora in officina.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+## Cosa si può fare
 
-## Running the application in dev mode
+* Vedere l'elenco dei **veicoli presenti** in officina e quanti ce ne sono per ogni stato.
+* **Aggiornare lo stato** di un veicolo direttamente dalla tabella con un pulsante.
+* **Registrare un nuovo ingresso** inserendo i dati del veicolo e del proprietario (se la targa o l'email esistono già nel database, vengono riutilizzati senza creare duplicati).
+* Cercare lo **storico di una targa** per vedere tutte le lavorazioni passate e in corso.
+* Filtrare i veicoli **presenti in un giorno specifico**.
+* **Esportare in Excel** (`.xlsx`) la lista dei veicoli attualmente presenti in officina.
 
-You can run your application in dev mode that enables live coding using:
+### Stati della lavorazione
 
-```shell script
-./mvnw quarkus:dev
+Ogni veicolo segue questo percorso:
+
+`ARRIVATO` → `ACCETTATO` → `IN LAVORAZIONE` → `PRONTO` → `RITIRATO`
+
+Quando un veicolo entra viene salvato come `ARRIVATO` con la data di ingresso. Man mano che cambia stato si aggiornano da sole le date (inizio lavori, fine lavori e ritiro). Quando diventa `RITIRATO` non compare più nella pagina dei presenti, ma resta visibile nello storico.
+
+## Configurazione e avvio del progetto
+
+### 1. Database
+Creare un database PostgreSQL vuoto ed eseguire lo script `officina-quarkus.sql` che si trova nella cartella principale del progetto.
+Lo script crea le tre tabelle (`proprietario`, `veicolo`, `lavorazione`) e inserisce già alcuni dati di esempio per provare subito l'applicazione.
+
+### 2. Configurazione del progetto
+Per collegare l'applicazione al proprio database, controllare e aggiornare il file `src/main/resources/application.properties` con le proprie credenziali. Esempio:
+
+```properties
+quarkus.datasource.db-kind=postgresql
+quarkus.datasource.username=TUO_NOME
+quarkus.datasource.password=TUA_PASSWORD
+quarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/TUO_DATABASE
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+### 3. Avvio del progetto
+Per avviare il progetto basta aprire IntelliJ, aprire la cartella `officina-quarkus`, aspettare che finisca di caricare e cliccare sul tasto **Run**.
+Una volta avviato, il sito sarà raggiungibile nel browser all'indirizzo: `http://localhost:8080`.
 
-## Packaging and running the application
+## Pagine principali
 
-The application can be packaged using:
+* `/` — Homepage con i veicoli attualmente presenti e il cambio stato
+* `/ingresso` — Form per registrare un nuovo veicolo
+* `/storico` — Ricerca dello storico lavorazioni tramite targa
+* `/giorno` — Elenco dei veicoli presenti in una determinata data
 
-```shell script
-./mvnw package
-```
+## Endpoint API
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+Oltre alle pagine HTML, il backend espone anche questi endpoint REST sotto `/api/lavorazioni`:
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
-
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
-
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
-
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/officina-quarkus-1.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- Qute Web ([guide](https://quarkiverse.github.io/quarkiverse-docs/quarkus-qute-web/dev/index.html)): Serves Qute
-  templates directly over HTTP.
-- Elytron Security JDBC ([guide](https://quarkus.io/guides/security-jdbc)): Secure your applications with
-  username/password stored in a database
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data
-  access layer with active record and repository patterns
-- RESTEasy Classic ([guide](https://quarkus.io/guides/resteasy)): REST endpoint framework implementing Jakarta REST and
-  more
-- Agroal - DB connection pool ([guide](https://quarkus.io/guides/datasource)): JDBC Datasources and connection pooling
-- RESTEasy Classic Qute ([guide](https://quarkus.io/guides/qute)): Qute Templating integration for RESTEasy Classic
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-### Qute Web
-
-Qute templates like `some-page.html` served via HTTP automatically by Quarkus from the `src/main/resource/templates/pub`
-directory. No controllers needed. Once the quarkus app is started visit the generated page
-at http://localhost:8080/some-page?name=World
-
-[Related guide section...](https://docs.quarkiverse.io/quarkus-qute-web/dev/index.html)
-
-### RESTEasy JAX-RS
-
-Easily start your RESTful Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started#the-jax-rs-resources)
-
-### RESTEasy Qute
-
-Create your web page using Quarkus RESTEasy & Qute
-
-[Related guide section...](https://quarkus.io/guides/qute#type-safe-templates)
+* `GET /api/lavorazioni/presenti` — lista dei veicoli presenti in formato JSON
+* `GET /api/lavorazioni/storico/{targa}` — storico lavorazioni della targa scelta
+* `GET /api/lavorazioni/giorno/{data}` — veicoli presenti nella data indicata (`AAAA-MM-GG`)
+* `POST /api/lavorazioni/ingresso` — registra un nuovo ingresso (parametri query)
+* `PUT /api/lavorazioni/{targa}/stato` — aggiorna lo stato di un veicolo (`nuovoStato` come parametro query)
+* `GET /api/lavorazioni/presenti/excel` — scarica il file `veicoli_presenti.xlsx` con i veicoli presenti
