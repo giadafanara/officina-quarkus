@@ -1,0 +1,109 @@
+{@java.lang.String dataSelezionata}
+{@java.util.List<it.itsincom.persistence.entity.Lavorazione> lavorazioni}
+{@java.lang.Integer totale}
+{@java.lang.String errorMessage}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officina - Presenze per Giorno</title>
+    <link rel="stylesheet" href="/css/officina.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="/" class="brand">Officina <span>Meccanica</span></a>
+    <nav class="menu">
+        <a href="/">Presenti</a>
+        <a href="/ingresso">Nuovo Ingresso</a>
+        <a href="/storico">Storico Targa</a>
+        <a href="/giorno" class="attiva">Per Giorno</a>
+        <a href="/api/lavorazioni/presenti/excel" class="link-excel">Esporta Excel</a>
+    </nav>
+</header>
+
+<main class="contenitore">
+
+    <div class="testata">
+        <div>
+            <h1>Veicoli presenti per data</h1>
+            <p>Scegli un giorno per vedere quali veicoli erano in officina.</p>
+        </div>
+    </div>
+
+    <section class="box">
+        <form action="/giorno" method="GET" class="form-ricerca">
+            <div class="campo">
+                <label for="data">Seleziona giorno</label>
+                <input type="date" id="data" name="data" value="{dataSelezionata}" required>
+            </div>
+            <button type="submit" class="btn btn-arancio">Mostra veicoli</button>
+        </form>
+    </section>
+
+    {#if errorMessage}
+        <div class="avviso avviso-errore">{errorMessage}</div>
+    {/if}
+
+    <section class="box">
+        <h2>Veicoli presenti il {dataSelezionata}</h2>
+        <p class="sottotitolo">Totale trovati: <strong>{totale}</strong></p>
+
+        <div class="tabella-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Targa</th>
+                    <th>Veicolo</th>
+                    <th>Proprietario</th>
+                    <th>Stato attuale</th>
+                    <th>Ingresso</th>
+                    <th>Ritiro</th>
+                    <th>Note</th>
+                </tr>
+                </thead>
+                <tbody>
+                {#for l in lavorazioni}
+                    <tr>
+                        <td>
+                            <a href="/storico?targa={l.veicolo.targa}" class="link-targa">
+                                <span class="targa">{l.veicolo.targa}</span>
+                            </a>
+                        </td>
+                        <td>
+                            <strong>{l.veicolo.marca ?: '-'}</strong><br>
+                            <span class="testo-grigio">{l.veicolo.modello ?: '-'}</span>
+                        </td>
+                        <td>{l.veicolo.proprietario.nome} {l.veicolo.proprietario.cognome}</td>
+                        <td>
+                            {#if l.stato == 'ARRIVATO'}
+                                <span class="stato stato-arrivato">ARRIVATO</span>
+                            {#else if l.stato == 'ACCETTATO'}
+                                <span class="stato stato-accettato">ACCETTATO</span>
+                            {#else if l.stato == 'IN LAVORAZIONE'}
+                                <span class="stato stato-lavorazione">IN LAVORAZIONE</span>
+                            {#else if l.stato == 'PRONTO'}
+                                <span class="stato stato-pronto">PRONTO</span>
+                            {#else if l.stato == 'RITIRATO'}
+                                <span class="stato stato-ritirato">RITIRATO</span>
+                            {/if}
+                        </td>
+                        <td>{l.dataIngresso}</td>
+                        <td>{l.dataRitiro ?: '-'}</td>
+                        <td>{l.note ?: '-'}</td>
+                    </tr>
+                {#else}
+                    <tr>
+                        <td colspan="7" class="tabella-vuota">Nessun veicolo presente nella data <strong>{dataSelezionata}</strong>.</td>
+                    </tr>
+                {/for}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>
