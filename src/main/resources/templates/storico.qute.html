@@ -1,0 +1,122 @@
+{@java.lang.Boolean ricercaEffettuata}
+{@java.lang.String targa}
+{@it.itsincom.persistence.entity.Veicolo veicolo}
+{@java.util.List<it.itsincom.persistence.entity.Lavorazione> lavorazioni}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officina - Storico Veicolo</title>
+    <link rel="stylesheet" href="/css/officina.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="/" class="brand">Officina <span>Meccanica</span></a>
+    <nav class="menu">
+        <a href="/">Presenti</a>
+        <a href="/ingresso">Nuovo Ingresso</a>
+        <a href="/storico" class="attiva">Storico Targa</a>
+        <a href="/giorno">Per Giorno</a>
+        <a href="/api/lavorazioni/presenti/excel" class="link-excel">Esporta Excel</a>
+    </nav>
+</header>
+
+<main class="contenitore">
+
+    <div class="testata">
+        <div>
+            <h1>Storico veicolo</h1>
+            <p>Inserisci una targa per vedere tutte le lavorazioni passate e in corso.</p>
+        </div>
+    </div>
+
+    <section class="box">
+        <form action="/storico" method="GET" class="form-ricerca">
+            <div class="campo">
+                <label for="targa">Targa da cercare</label>
+                <input type="text" id="targa" name="targa" value="{targa}" placeholder="Es. AB123CD" required>
+            </div>
+            <button type="submit" class="btn btn-arancio">Cerca storico</button>
+        </form>
+    </section>
+
+    {#if veicolo}
+        <section class="box">
+            <h2>Scheda veicolo</h2>
+            <div class="scheda-veicolo">
+                <div class="dato-scheda">
+                    <span>Targa</span>
+                    <strong>{veicolo.targa}</strong>
+                </div>
+                <div class="dato-scheda">
+                    <span>Marca / Modello</span>
+                    <strong>{veicolo.marca ?: '-'} {veicolo.modello ?: ''}</strong>
+                </div>
+                <div class="dato-scheda">
+                    <span>Proprietario</span>
+                    <strong>{veicolo.proprietario.nome} {veicolo.proprietario.cognome}</strong>
+                </div>
+                <div class="dato-scheda">
+                    <span>Contatti</span>
+                    <strong>{veicolo.proprietario.telefono ?: veicolo.proprietario.email ?: '-'}</strong>
+                </div>
+            </div>
+        </section>
+    {/if}
+
+    {#if ricercaEffettuata}
+        <section class="box">
+            <h2>Cronologia lavorazioni ({targa})</h2>
+            <p class="sottotitolo">Ordinate dalla data di ingresso più recente.</p>
+
+            <div class="tabella-scroll">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Stato</th>
+                        <th>Ingresso</th>
+                        <th>Inizio lavori</th>
+                        <th>Fine lavori</th>
+                        <th>Ritiro</th>
+                        <th>Note</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {#for l in lavorazioni}
+                        <tr>
+                            <td>
+                                {#if l.stato == 'ARRIVATO'}
+                                    <span class="stato stato-arrivato">ARRIVATO</span>
+                                {#else if l.stato == 'ACCETTATO'}
+                                    <span class="stato stato-accettato">ACCETTATO</span>
+                                {#else if l.stato == 'IN LAVORAZIONE'}
+                                    <span class="stato stato-lavorazione">IN LAVORAZIONE</span>
+                                {#else if l.stato == 'PRONTO'}
+                                    <span class="stato stato-pronto">PRONTO</span>
+                                {#else if l.stato == 'RITIRATO'}
+                                    <span class="stato stato-ritirato">RITIRATO</span>
+                                {/if}
+                            </td>
+                            <td>{l.dataIngresso}</td>
+                            <td>{l.dataInizio ?: '-'}</td>
+                            <td>{l.dataFine ?: '-'}</td>
+                            <td>{l.dataRitiro ?: '-'}</td>
+                            <td>{l.note ?: '-'}</td>
+                        </tr>
+                    {#else}
+                        <tr>
+                            <td colspan="6" class="tabella-vuota">Nessuna lavorazione trovata per la targa <strong>{targa}</strong>.</td>
+                        </tr>
+                    {/for}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {/if}
+
+</main>
+
+</body>
+</html>
