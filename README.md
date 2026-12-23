@@ -46,14 +46,4 @@ Una volta avviato, il sito sarà raggiungibile nel browser all'indirizzo: `http:
 * `/ingresso` — Form per registrare un nuovo veicolo
 * `/storico` — Ricerca dello storico lavorazioni tramite targa
 * `/giorno` — Elenco dei veicoli presenti in una determinata data
-
-## Endpoint API
-
-Oltre alle pagine HTML, il backend espone anche questi endpoint REST sotto `/api/lavorazioni`:
-
-* `GET /api/lavorazioni/presenti` — lista dei veicoli presenti in formato JSON
-* `GET /api/lavorazioni/storico/{targa}` — storico lavorazioni della targa scelta
-* `GET /api/lavorazioni/giorno/{data}` — veicoli presenti nella data indicata (`AAAA-MM-GG`)
-* `POST /api/lavorazioni/ingresso` — registra un nuovo ingresso (parametri query)
-* `PUT /api/lavorazioni/{targa}/stato` — aggiorna lo stato di un veicolo (`nuovoStato` come parametro query)
-* `GET /api/lavorazioni/presenti/excel` — scarica il file `veicoli_presenti.xlsx` con i veicoli presenti
+* `/excel` — Scarica il file `veicoli_presenti.xlsx` con i veicoli attualmente presenti
